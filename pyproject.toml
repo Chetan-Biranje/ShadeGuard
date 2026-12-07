@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shadeguard"
+version = "0.1.0"
+description = "Local defensive repository security scanning"
+requires-python = ">=3.11"
+license = {text = "Apache-2.0"}
+dependencies = []
+
+[project.scripts]
+shadeguard = "shadeguard.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "cli"}
+
+[tool.setuptools.packages.find]
+where = ["cli"]
+
+[tool.setuptools.package-data]
+shadeguard = ["rules.yml"]
+
+[tool.pytest.ini_options]
+pythonpath = ["cli"]
+testpaths = ["tests"]

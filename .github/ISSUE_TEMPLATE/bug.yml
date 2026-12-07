@@ -1,0 +1,16 @@
+name: Bug report
+description: Report a reproducible non-sensitive problem
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Include ShadeGuard, Python and engine versions with sanitized details.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
