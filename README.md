@@ -1,8 +1,13 @@
 # ShadeGuard
 
-**Secure Code. Safer Software.**
-
 ShadeGuard is a ShadeX application security project for repositories you own or are authorized to inspect. Phase 1 provides a local Python CLI for static analysis, dependency vulnerability scanning, and working-tree secret detection.
+
+## Features
+
+- Static analysis with Semgrep
+- Dependency vulnerability scanning with Trivy
+- Working-tree secret detection with Gitleaks and credential value redaction
+- Normalized JSON findings and severity-based CI gates
 
 ## Install and run
 
@@ -28,10 +33,10 @@ Without an explicit engine selection, ShadeGuard runs all three. Exit status **0
 ## Development
 
 ```sh
-python -m pip install -e . pytest ruff mypy bandit
+python -m pip install -e '.[dev]'
 python -m pytest
-ruff check cli tests
-mypy --strict cli
+ruff check cli src tests
+mypy --strict cli src
 bandit -r cli -s B404,B603
 ```
 
@@ -42,3 +47,16 @@ The Bandit exclusions cover the deliberate use of subprocess with an argument ar
 Phase 1 scans a private copy of the working tree with documented exclusions. It does not scan Git history or remote URLs. The starter SAST rules cover two Python checks and do not provide comprehensive language coverage. Engines may apply their own ignore behavior and file-size limits. The CLI uses local scanner settings, a scrubbed environment and bounded execution, but it does not enforce OS-level sandboxing, network isolation, CPU limits, or memory limits. Use trusted binaries in a network-isolated environment when those controls are required. The dashboard, API, worker, database, third-party integrations and server deployment are planned.
 
 See the [product requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md), [threat model](docs/THREAT-MODEL.md), [proposed database](docs/schema.sql), [proposed API](docs/openapi.yaml), [implementation plan](docs/IMPLEMENTATION.md), and [engine notices](THIRD_PARTY_NOTICES.md).
+
+## Screenshots
+
+<!-- Add a sanitized screenshot from a synthetic or public scan. -->
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [Getting started](docs/getting-started.md).
+Report vulnerabilities using [SECURITY.md](SECURITY.md).
+
+## License
+
+[Apache License 2.0](LICENSE). Copyright 2026 Chetan Biranje.

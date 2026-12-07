@@ -10,6 +10,9 @@ requires-python = ">=3.11"
 license = {text = "Apache-2.0"}
 dependencies = []
 
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "ruff>=0.9,<1", "mypy>=1,<3", "bandit>=1.7,<2"]
+
 [project.scripts]
 shadeguard = "shadeguard.cli:main"
 
