@@ -6,3 +6,11 @@ __pycache__/
 build/
 dist/
 .mypy_cache/
+*.py[cod]
+.env
+.env.*
+!.env.example
+.coverage
+.coverage.*
+htmlcov/
+scan.json

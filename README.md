@@ -1,8 +1,13 @@
 # ShadeGuard
 
-**Secure Code. Safer Software.**
-
 ShadeGuard is a ShadeX application security project for repositories you own or are authorized to inspect. Phase 1 provides a local Python CLI for static analysis, dependency vulnerability scanning, and working-tree secret detection.
+
+## Features
+
+- Static analysis with Semgrep
+- Dependency vulnerability scanning with Trivy
+- Working-tree secret detection with Gitleaks and credential value redaction
+- Normalized JSON findings and severity-based CI gates
 
 ## Install and run
 
@@ -29,10 +34,10 @@ Without an explicit engine selection, ShadeGuard runs all three. Exit status **0
 ## Development
 
 ```sh
-python -m pip install -e . pytest ruff mypy bandit
+python -m pip install -e '.[dev]'
 python -m pytest
-ruff check cli tests
-mypy --strict cli
+ruff check cli src tests
+mypy --strict cli src
 bandit -r cli -s B404,B603
 ```
 
@@ -47,3 +52,16 @@ See the [product requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md
 ## First contribution
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow. Start with [this documentation issue](https://github.com/Chetan-Biranje/ShadeGuard/issues/2).
+
+## Screenshots
+
+<!-- Add a sanitized screenshot from a synthetic or public scan. -->
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [Getting started](docs/getting-started.md).
+Report vulnerabilities using [SECURITY.md](SECURITY.md).
+
+## License
+
+[Apache License 2.0](LICENSE). Copyright 2026 Chetan Biranje.
