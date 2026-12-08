@@ -1,10 +1,11 @@
-## Change
+## Summary
 
-Describe the behavior changed and the scope.
+<!-- What changed and why? Link related issues. -->
 
 ## Verification
 
-List checks run, affected scanner versions, and any known limitations. Exclude sensitive data and raw scanner output.
+<!-- List checks run and their results. If none apply, explain why. -->
 
-- [ ] I ran the relevant checks.
-- [ ] I updated documentation where behavior changed.
+## Documentation
+
+<!-- List any documentation updates or note that none are needed. -->

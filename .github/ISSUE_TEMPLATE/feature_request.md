@@ -1,16 +1,16 @@
 ---
 name: Feature request
-about: Propose a change to ShadeGuard
+about: Suggest an improvement to ShadeGuard
 ---
 
-## Problem
+## Task
 
-Describe what you are trying to do and where you get stuck.
+What are you trying to do?
 
 ## Proposed change
 
-Explain the behavior you would like to see.
+What should change, and how would you verify it?
 
-## Alternatives
+## Workaround
 
-List any workarounds you have tried.
+Describe any workaround you use today.

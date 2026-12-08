@@ -17,6 +17,7 @@ Use Python 3.11+ on a POSIX system. Install Semgrep Community Edition, Trivy, an
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -e .
+shadeguard --help
 shadeguard scan ./authorized-project --authorized --engine semgrep --engine gitleaks --fail-on HIGH
 ```
 
@@ -47,6 +48,10 @@ The Bandit exclusions cover the deliberate use of subprocess with an argument ar
 Phase 1 scans a private copy of the working tree with documented exclusions. It does not scan Git history or remote URLs. The starter SAST rules cover two Python checks and do not provide comprehensive language coverage. Engines may apply their own ignore behavior and file-size limits. The CLI uses local scanner settings, a scrubbed environment and bounded execution, but it does not enforce OS-level sandboxing, network isolation, CPU limits, or memory limits. Use trusted binaries in a network-isolated environment when those controls are required. The dashboard, API, worker, database, third-party integrations and server deployment are planned.
 
 See the [product requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md), [threat model](docs/THREAT-MODEL.md), [proposed database](docs/schema.sql), [proposed API](docs/openapi.yaml), [implementation plan](docs/IMPLEMENTATION.md), and [engine notices](THIRD_PARTY_NOTICES.md).
+
+## First contribution
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow. Start with [this documentation issue](https://github.com/Chetan-Biranje/ShadeGuard/issues/2).
 
 ## Screenshots
 

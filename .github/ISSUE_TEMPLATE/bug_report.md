@@ -1,21 +1,20 @@
 ---
 name: Bug report
-about: Report unexpected behavior in ShadeGuard
+about: Report unexpected ShadeGuard behavior
 ---
-
-For vulnerabilities, follow the repository security policy.
 
 ## What happened?
 
-Describe the observed and expected behavior.
-
 ## Steps to reproduce
 
-Share the command and a small safe example. Remove credentials and private
-paths from output.
+Describe the commands or actions using sample data.
+
+## Expected behavior
 
 ## Environment
 
-- ShadeGuard version or commit
-- Python version and operating system
-- Scanner name and version, if relevant
+- Version or commit:
+- Operating system:
+- Python version:
+
+Remove secrets and personal data from output. See SECURITY.md for vulnerability reporting.
