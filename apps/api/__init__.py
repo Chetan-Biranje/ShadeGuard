@@ -1,0 +1,1 @@
+"""ShadeGuard FastAPI backend package."""

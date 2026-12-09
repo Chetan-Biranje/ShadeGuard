@@ -1,27 +1,20 @@
-[build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+exclude = [".venv", "apps/web", "examples"]
 
-[project]
-name = "shadeguard"
-version = "0.1.0"
-description = "Local defensive repository security scanning"
-requires-python = ">=3.11"
-license = {text = "Apache-2.0"}
-dependencies = []
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]
 
-[project.scripts]
-shadeguard = "shadeguard.cli:main"
-
-[tool.setuptools]
-package-dir = {"" = "cli"}
-
-[tool.setuptools.packages.find]
-where = ["cli"]
-
-[tool.setuptools.package-data]
-shadeguard = ["rules.yml"]
+[tool.mypy]
+python_version = "3.13"
+explicit_package_bases = true
+mypy_path = "."
+ignore_missing_imports = true
+warn_unused_ignores = true
+exclude = ["^examples/", "^\\.venv/", "^tests/"]
 
 [tool.pytest.ini_options]
-pythonpath = ["cli"]
+pythonpath = ["."]
 testpaths = ["tests"]

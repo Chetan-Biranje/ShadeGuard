@@ -1,0 +1,48 @@
+name: ShadeGuard CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  python-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: |
+          python -m pip install -r apps/api/requirements.txt
+          python -m pip install -e ./packages/scanner-adapters -e ./packages/sdk -e ./cli
+          python -m pip install pytest pytest-asyncio ruff mypy bandit
+      - name: Ruff lint
+        run: ruff check apps packages cli integrations tests
+      - name: Mypy type check
+        run: mypy packages/scanner-adapters packages/sdk cli apps/api
+      - name: Bandit security check
+        run: bandit -r packages apps cli integrations -x tests
+      - name: Pytest suite
+        run: pytest -q
+
+  web-checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

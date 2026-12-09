@@ -1,0 +1,88 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: shadeguard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-shadeguard_dev_change_me}
+      POSTGRES_DB: shadeguard
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shadeguard"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile.api
+    environment:
+      SHADEGUARD_DATABASE_URL: postgresql+psycopg://shadeguard:${POSTGRES_PASSWORD:-shadeguard_dev_change_me}@postgres:5432/shadeguard
+      SHADEGUARD_CELERY_ENABLED: "true"
+      SHADEGUARD_CELERY_BROKER_URL: redis://redis:6379/0
+      SHADEGUARD_CELERY_RESULT_BACKEND: redis://redis:6379/1
+      SHADEGUARD_ALLOWED_SCAN_ROOTS: /workspaces
+      SHADEGUARD_OLLAMA_BASE_URL: http://ollama:11434
+      SHADEGUARD_SECRET_KEY: ${SHADEGUARD_SECRET_KEY:-change-me-in-production}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ${SCAN_WORKSPACES_DIR:-../examples}:/workspaces:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile.worker
+    environment:
+      SHADEGUARD_DATABASE_URL: postgresql+psycopg://shadeguard:${POSTGRES_PASSWORD:-shadeguard_dev_change_me}@postgres:5432/shadeguard
+      SHADEGUARD_CELERY_BROKER_URL: redis://redis:6379/0
+      SHADEGUARD_CELERY_RESULT_BACKEND: redis://redis:6379/1
+      SHADEGUARD_ALLOWED_SCAN_ROOTS: /workspaces
+    volumes:
+      - ${SCAN_WORKSPACES_DIR:-../examples}:/workspaces:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile.web
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+  ollama:
+    image: ollama/ollama:0.5.7
+    profiles: ["ai"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+volumes:
+  pg_data:
+  ollama_data:

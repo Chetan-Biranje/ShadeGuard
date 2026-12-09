@@ -1,0 +1,41 @@
+{
+  "name": "shadeguard-vscode",
+  "displayName": "ShadeGuard Security",
+  "description": "Defensive AppSec diagnostics powered by the local ShadeGuard CLI.",
+  "version": "0.1.0",
+  "publisher": "ShadeX",
+  "license": "Apache-2.0",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "activationEvents": [
+    "onCommand:shadeguard.scanWorkspace"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "shadeguard.scanWorkspace",
+        "title": "ShadeGuard: Scan Workspace"
+      }
+    ],
+    "configuration": {
+      "title": "ShadeGuard",
+      "properties": {
+        "shadeguard.cliPath": {
+          "type": "string",
+          "default": "shadeguard",
+          "description": "Path to the ShadeGuard CLI executable."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.90.0",
+    "typescript": "^5.7.2"
+  }
+}

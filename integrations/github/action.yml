@@ -1,0 +1,35 @@
+name: "ShadeGuard Security Scan"
+description: "Run ShadeGuard defensive security scan and generate SARIF report."
+inputs:
+  target:
+    description: "Authorized workspace directory to scan"
+    required: false
+    default: "."
+  max-critical:
+    description: "Maximum allowed critical findings"
+    required: false
+    default: "0"
+  max-high:
+    description: "Maximum allowed high findings"
+    required: false
+    default: "5"
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.13"
+    - name: Install ShadeGuard CLI
+      shell: bash
+      run: |
+        python -m pip install ./packages/scanner-adapters ./cli
+    - name: Run ShadeGuard SARIF Scan
+      shell: bash
+      run: |
+        shadeguard scan "${{ inputs.target }}" --format sarif --out shadeguard.sarif --max-critical "${{ inputs.max-critical }}" --max-high "${{ inputs.max-high }}" --fail-on-policy
+    - name: Upload SARIF to GitHub Security
+      if: always()
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: shadeguard.sarif

@@ -1,0 +1,1 @@
+"""ShadeGuard applications namespace."""

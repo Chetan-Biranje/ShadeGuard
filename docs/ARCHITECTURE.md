@@ -1,23 +1,58 @@
-# Architecture
+# Architecture Design — ShadeGuard
 
-Phase 1 is a single Python package with no application runtime dependencies. The CLI stages the target, executes adapters serially, validates JSON output and emits a normalized report. Adapters implement executable resolution inputs, an argument-vector builder, acceptable status codes, and normalization. The runner applies a wall-clock timeout, kills the engine process group and bounds stdout. The snapshot excludes linked files, VCS metadata, selected vendor directories and special files.
+## 1. System Overview
 
-## Hosted architecture
+ShadeGuard follows a modular, API-first architecture organized into decoupled packages and applications:
 
-Next.js, React, TypeScript, Tailwind and shadcn/ui provide the dashboard. FastAPI owns authorization and domain logic. PostgreSQL and SQLAlchemy store tenant-scoped records. Celery workers consume scan IDs from Redis, then reload authorization and lease the scan before staging source. Workers launch a disposable scan sandbox with read-only source, no credentials, egress restrictions, and CPU, memory, storage and time limits. A transaction persists normalized results, lifecycle transitions and outbox events. GitHub webhooks and user requests enqueue the same scan flow.
+```text
++-------------------+      +-------------------+      +----------------------+
+|   Next.js Web UI  | ---> |   FastAPI API     | ---> |  PostgreSQL / SQLite |
+|   (apps/web)      |      |   (apps/api)      |      |  (SQLAlchemy ORM)    |
++-------------------+      +-------------------+      +----------------------+
+                                |        |
+                                v        v
++-------------------+      +-------------------+      +----------------------+
+|  ShadeGuard CLI   |      |  Celery Worker    | ---> |        Redis         |
+|  (cli)            |      |  (apps/worker)    |      +----------------------+
++-------------------+      +-------------------+
+         |                          |
+         +------------+-------------+
+                      v
+        +------------------------------------+
+        |   packages/scanner-adapters        |
+        |   + packages/sdk                   |
+        +------------------------------------+
+          |               |                |
+          v               v                v
+   Built-in Engines   External CLIs    SBOM / Reports
+   (SAST/Secrets/     (Semgrep, Trivy, (SPDX, CycloneDX,
+    SCA/Docker/IaC)    Gitleaks, Syft,  SARIF, HTML, PDF)
+                       Grype, OSV, Checkov)
+```
 
-API calls derive tenant membership from the server-side session. GitHub OAuth links an identity, while GitHub App installations grant narrowly scoped repository access. Local authentication uses a memory-hard password hash and session rotation. Separate credentials for the request service, worker and migrations. A Compose profile will provide a local deployment with internal service networks and explicit backups and migrations.
+## 2. Subsystems
 
-Provider-independent AI processes a minimized, redacted payload. Local Ollama is the first provider. A cloud provider requires per-request authorization for private code. Suggested patches are stored as proposals tied to source revisions, reviewed by a human, and applied through a separate permission-checked operation.
+### 2.1 Scanner Adapter Layer (`packages/scanner-adapters` & `packages/sdk`)
+- **`ScannerAdapter` ABC**: Defines `metadata()`, `is_available()`, and `scan(target_path, config)`.
+- **Built-in Deterministic Engines**: Always available in pure Python so scans function reliably offline and without external binaries:
+  - `BuiltinSASTAdapter`: AST & pattern-based rules for Python, JS/TS, shell, and SQL injection/eval/deserialization/XSS/weak crypto + OpenAPI security checks.
+  - `BuiltinSecretAdapter`: High-precision regex + Shannon entropy detector with automatic in-memory redaction (`redacted_preview`) before emitting `NormalizedFinding`.
+  - `BuiltinSCAAdapter`: Dependency parser (`requirements.txt`, `pyproject.toml`, `package.json`, `package-lock.json`, `go.mod`) with curated local advisory index + license identification.
+  - `BuiltinContainerIaCAdapter`: Dockerfile, Kubernetes YAML, Terraform HCL, and cloud configuration auditor.
+  - `BuiltinSBOMGenerator`: Emits standards-compliant **SPDX 2.3** and **CycloneDX 1.5** JSON documents from discovered components.
+- **External Engine Adapters**: Invokes `semgrep`, `trivy`, `gitleaks`, `syft`, `grype`, `osv-scanner`, and `checkov` via `SandboxedRunner` (`shell=False`, timeout enforcement, normalized JSON/SARIF parsing).
 
-## Repository layout
+### 2.2 API & Security Controls (`apps/api`)
+- **Authentication**: Password hashing via `hashlib.scrypt` with per-user salts + constant-time comparison; signed JWT access/session tokens; GitHub OAuth2 state-verified exchange scaffold.
+- **RBAC & Tenant Isolation**: Every organization-scoped resource filters by `tenant_id` derived from the authenticated principal. Roles: `admin`, `security_engineer`, `developer`, `viewer`.
+- **SSRF & Path Guards**:
+  - Local workspace scanning restricts paths to configured `ALLOWED_SCAN_ROOTS` via canonical `Path.resolve()` checks.
+  - Remote repository/webhook URLs pass `validate_safe_outbound_url()` (HTTPS/HTTP only, DNS resolution check blocking loopback, private RFC1918, link-local `169.254.0.0/16`, and multicast ranges).
+- **Encrypted Credentials**: Integration tokens and webhook secrets encrypted at rest using Fernet (`AES-128-CBC + HMAC-SHA256`) derived from `SHADEGUARD_ENCRYPTION_KEY`.
+- **Rate Limiting & CSRF**: Sliding-window per-IP/user rate limiter middleware and double-submit / header CSRF validation for cookie-authenticated mutations.
+- **Audit Logging**: Append-only `audit_logs` table recording actor, action, resource, IP, status, and timestamp.
 
-| Directory | Responsibility |
-| --- | --- |
-| cli | Phase 1 command and scanner runtime |
-| packages/scanner-adapters | Adapter contribution contract |
-| packages/sdk, packages/ui | Planned typed client and shared frontend components |
-| apps/web, apps/api, apps/worker | Planned hosted services |
-| extensions/vscode, integrations/github, integrations/mcp | Planned developer integrations |
-| infrastructure | Planned deployment assets |
-| docs, tests, examples, scripts, .github | Design, verification and maintenance |
+### 2.3 AI Security Assistant (`apps/api/services/ai_assistant.py`)
+- **Provider-Independent Adapter**: `AIProvider` interface with `OllamaProvider` (local default), `OpenAICompatibleProvider` (opt-in), and deterministic `LocalRuleGuidanceProvider` fallback when no LLM runtime is active.
+- **Privacy Guard**: `redact_for_ai()` strips secrets/tokens/PII and verifies `allow_remote_ai=True` on the repository/tenant policy before any non-local provider call.
+- **Human-in-the-Loop Patching**: Patch proposals are stored with `status="pending_approval"` and require explicit engineer approval before export or application.

@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shadeguard-sdk"
+version = "0.1.0"
+description = "Scanner Plugin SDK and REST API client for ShadeGuard."
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.27.0",
+    "pydantic>=2.6.0",
+    "shadeguard-adapters>=0.1.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["shadeguard_sdk*"]

@@ -1,0 +1,19 @@
+{
+  "name": "ShadeGuard Security",
+  "url": "https://shadeguard.chetanbiranje.dev",
+  "hook_attributes": {
+    "url": "https://shadeguard.chetanbiranje.dev/api/v1/webhooks/github",
+    "active": true
+  },
+  "public": false,
+  "default_permissions": {
+    "contents": "read",
+    "metadata": "read",
+    "pull_requests": "write",
+    "security_events": "write"
+  },
+  "default_events": [
+    "push",
+    "pull_request"
+  ]
+}

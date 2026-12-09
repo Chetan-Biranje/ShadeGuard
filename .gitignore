@@ -1,8 +1,36 @@
+# Python
 __pycache__/
-*.egg-info/
+*.py[cod]
+*$py.class
 .venv/
+venv/
 .pytest_cache/
-.ruff_cache/
-build/
-dist/
 .mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+coverage/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+
+# Local data & secrets
+.env
+.env.local
+*.db
+*.sqlite
+*.sqlite3
+shadeguard_data/
+*.sarif
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/settings.json

@@ -1,44 +1,76 @@
 # ShadeGuard
 
-**Secure Code. Safer Software.**
+> **Secure Code. Safer Software.**
+> Unified, modular, self-hostable defensive application security platform by **ShadeX**.
 
-ShadeGuard is a ShadeX application security project for repositories you own or are authorized to inspect. Phase 1 provides a local Python CLI for static analysis, dependency vulnerability scanning, and working-tree secret detection.
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-## Install and run
+ShadeGuard helps engineering teams inspect repositories they own or are authorized to audit—normalizing SAST, SCA, secret detection, container/Dockerfile/IaC auditing, license compliance, and SBOM generation into one API-first platform with human-in-the-loop AI remediation guidance.
 
-Use Python 3.11+ on a POSIX system. Install Semgrep Community Edition, Trivy, and Gitleaks from their upstream releases into a trusted location on your PATH. ShadeGuard ships its own small Python Semgrep ruleset and does not distribute the engines or download them at runtime.
+## Key Capabilities
 
-```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -e .
-shadeguard scan ./authorized-project --authorized --engine semgrep --engine gitleaks --fail-on HIGH
+- **Normalized Scanner Pipeline (`packages/scanner-adapters`)**: Unified `ScannerAdapter` interface and `NormalizedFinding` schema across SAST, secret leakage (with automatic redaction), SCA/dependencies, Dockerfile/container configs, IaC/Kubernetes/Cloud configs, API specs, and SPDX/CycloneDX SBOMs.
+- **External Engine Adapters + Built-in Analyzers**: Integrates external CLI engines (`semgrep`, `trivy`, `gitleaks`, `syft`, `grype`, `osv-scanner`, `checkov`) via sandboxed subprocess execution with strict resource limits, paired with pure-Python deterministic baseline analyzers so Phase 1 CLI and API scans work immediately even before external binaries are installed.
+- **ShadeGuard CLI (`cli`)**: Scan local authorized workspaces, evaluate policy gates, and export JSON, SARIF 2.1.0, HTML, PDF-ready print reports, and SPDX/CycloneDX SBOMs.
+- **API-First Backend (`apps/api`, `apps/worker`)**: FastAPI + SQLAlchemy + Celery/Redis architecture with RBAC, signed session tokens, encrypted credentials, rate limiting, SSRF protection, tenant isolation, and immutable audit logs.
+- **Security Dashboard (`apps/web`)**: Next.js + TypeScript + Tailwind UI covering Security Overview, Projects, Repositories, Vulnerabilities, Dependencies, Exposed Secrets, Container Security, Infrastructure Security, SBOM Explorer, License Compliance, Security Policies, AI Assistant, Scan History, Reports, Notifications, Integrations, Audit Logs, User Management, and Settings.
+- **Developer Ecosystem**: Scanner Plugin SDK (`packages/sdk`), defensive MCP server (`integrations/mcp`), GitHub App & Actions (`integrations/github`), and VS Code extension (`extensions/vscode`).
+
+## Repository Layout
+
+```text
+ShadeGuard/
+├── apps/
+│   ├── api/                 # FastAPI backend, auth, RBAC, REST API, SSRF/CSRF guards
+│   ├── web/                 # Next.js TypeScript security dashboard
+│   └── worker/              # Celery async scan execution worker
+├── packages/
+│   ├── scanner-adapters/    # Common ScannerAdapter interface, built-in & external adapters
+│   ├── sdk/                 # Scanner Plugin SDK & Python REST client
+│   └── ui/                  # Shared UI tokens and reusable components
+├── cli/                     # ShadeGuard CLI (`shadeguard`)
+├── extensions/vscode/       # VS Code extension scaffold
+├── integrations/
+│   ├── github/              # GitHub App manifest, webhook verifier & Actions workflow
+│   └── mcp/                 # Defensive security MCP server
+├── infrastructure/          # Dockerfiles and Docker Compose stack
+├── docs/                    # PRD, architecture, threat model, schema, API spec, notices
+├── examples/                # Sample authorized test repository & policy configs
+├── scripts/                 # Developer setup, lint, test, and security check scripts
+└── tests/                   # Automated Pytest suites
 ```
 
-Use Trivy's own download mode to provision an operator-controlled cache outside the scan target. Downloading databases requires registry access. Provision the Java index as well when your project needs it.
+## Quick Start (Local Development)
 
-```sh
-trivy --cache-dir "$TRIVY_CACHE" image --download-db-only
-trivy --cache-dir "$TRIVY_CACHE" image --download-java-db-only
-shadeguard scan ./authorized-project --authorized --trivy-cache "$TRIVY_CACHE" > ./scan.json
+See [docs/SETUP.md](docs/SETUP.md) for full instructions.
+
+```bash
+# 1. Activate the Python virtual environment
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# Linux/macOS: source .venv/bin/activate
+
+# 2. Install local workspace packages & dev dependencies
+pip install -e ./packages/scanner-adapters -e ./packages/sdk -e ./cli
+
+# 3. Run a local authorized workspace scan via CLI
+shadeguard scan ./examples/vulnerable-sample --format sarif --out scan.sarif
+
+# 4. Start the API server
+uvicorn apps.api.main:app --reload --port 8000
 ```
 
-Without an explicit engine selection, ShadeGuard runs all three. Exit status **0** means all selected engines completed, **1** means a finding met the configured severity threshold, and **2** means an invalid request, staging failure, or incomplete scan. Inspect per-engine status in the JSON before consuming findings. Redirect JSON outside the target directory. Keep reports private because relative paths and package details can identify project internals.
+## Security & Authorization Scope
 
-## Development
+ShadeGuard is strictly a **defensive** security platform intended exclusively for repositories and local workspaces you own or have explicit authorization to inspect. It enforces workspace path confinement, SSRF protections, secret redaction before storage/AI processing, and human approval gates before any remediation patch is applied. See [SECURITY.md](SECURITY.md) and [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
 
-```sh
-python -m pip install -e . pytest ruff mypy bandit
-python -m pytest
-ruff check cli tests
-mypy --strict cli
-bandit -r cli -s B404,B603
-```
+## Documentation
 
-The Bandit exclusions cover the deliberate use of subprocess with an argument array built by trusted adapters, without a shell. For a real-engine acceptance run after provisioning binaries and the cache, run `scripts/live-smoke.sh "$TRIVY_CACHE"`.
-
-## Scope
-
-Phase 1 scans a private copy of the working tree with documented exclusions. It does not scan Git history or remote URLs. The starter SAST rules cover two Python checks and do not provide comprehensive language coverage. Engines may apply their own ignore behavior and file-size limits. The CLI uses local scanner settings, a scrubbed environment and bounded execution, but it does not enforce OS-level sandboxing, network isolation, CPU limits, or memory limits. Use trusted binaries in a network-isolated environment when those controls are required. The dashboard, API, worker, database, third-party integrations and server deployment are planned.
-
-See the [product requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md), [threat model](docs/THREAT-MODEL.md), [proposed database](docs/schema.sql), [proposed API](docs/openapi.yaml), [implementation plan](docs/IMPLEMENTATION.md), and [engine notices](THIRD_PARTY_NOTICES.md).
+- [Product Requirements Document (PRD)](docs/PRD.md)
+- [Architecture Design](docs/ARCHITECTURE.md)
+- [Threat Model](docs/THREAT_MODEL.md)
+- [Database Schema](docs/DATABASE_SCHEMA.md)
+- [API Specification](docs/API_SPEC.md)
+- [Implementation Plan](docs/IMPLEMENTATION_PLAN.md)
+- [Third-Party License Notices](docs/THIRD_PARTY_NOTICES.md)
+- [Known Limitations & Status](docs/KNOWN_LIMITATIONS.md)

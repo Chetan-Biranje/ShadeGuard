@@ -1,0 +1,1 @@
+"""ShadeGuard Celery worker package."""
