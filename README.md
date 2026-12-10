@@ -65,3 +65,7 @@ Report vulnerabilities using [SECURITY.md](SECURITY.md).
 ## License
 
 [Apache License 2.0](LICENSE). Copyright 2026 Chetan Biranje.
+
+## AI assistance
+
+AI tools may assist with work in this repository. Contributors should review and verify AI-assisted changes before submitting them.
