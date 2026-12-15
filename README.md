@@ -31,6 +31,18 @@ shadeguard scan ./authorized-project --authorized --trivy-cache "$TRIVY_CACHE" >
 
 Without an explicit engine selection, ShadeGuard runs all three. Exit status **0** means all selected engines completed, **1** means a finding met the configured severity threshold, and **2** means an invalid request, staging failure, or incomplete scan. Inspect per-engine status in the JSON before consuming findings. Redirect JSON outside the target directory. Keep reports private because relative paths and package details can identify project internals.
 
+### CLI exit codes
+
+For a synthetic workspace such as `./sample-workspace`, interpret the status from [Install and run](#install-and-run) alongside the per-engine results.
+
+| Code | Meaning | Next step |
+| --- | --- | --- |
+| 0 | All selected engines completed without triggering the configured failure threshold. | Review lower-severity findings too. |
+| 1 | A finding reached the configured severity threshold. | Review the matching finding. |
+| 2 | Invalid request, staging failure or incomplete scan. | Check the error and engine status before relying on results. |
+
+See [CLI tests](tests/test_phase1.py) for failure cases.
+
 ## Development
 
 ```sh
