@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use or evaluate ShadeGuard, cite the repository and exact commit or release inspected. Scanner results depend on tool versions, configuration and target scope."
+title: "ShadeGuard"
+type: software
+authors:
+  - family-names: "Biranje"
+    given-names: "Chetan"
+repository-code: "https://github.com/Chetan-Biranje/ShadeGuard"
